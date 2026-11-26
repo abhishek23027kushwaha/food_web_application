@@ -92,15 +92,17 @@ export const deleteItem = async (req, res) => {
 
 export const getItemByCity = async (req, res) => {
     try {
-        const { city } = req.params
+        const city = (req.params.city || "").trim()
         if (!city) {
             return res.status(400).json({ message: "city is required" })
         }
-        const shops = await Shop.find({
-            city: { $regex: new RegExp(`^${city}$`, "i") }
+        const escapedCity = city.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+        let shops = await Shop.find({
+            city: { $regex: new RegExp(`^${escapedCity}$`, "i") },
+            name: { $ne: "" }
         }).populate('items')
-        if (!shops) {
-            return res.status(400).json({ message: "shops not found" })
+        if (shops.length === 0) {
+            shops = await Shop.find({ name: { $ne: "" } }).populate('items')
         }
         const shopIds=shops.map((shop)=>shop._id)
 

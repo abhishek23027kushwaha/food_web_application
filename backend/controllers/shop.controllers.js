@@ -44,13 +44,15 @@ export const getMyShop=async (req,res) => {
 
 export const getShopByCity=async (req,res) => {
     try {
-        const {city}=req.params
+        const city=(req.params.city || "").trim()
+        const escapedCity=city.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
 
-        const shops=await Shop.find({
-            city:{$regex:new RegExp(`^${city}$`, "i")}
+        let shops=await Shop.find({
+            city:{$regex:new RegExp(`^${escapedCity}$`, "i")},
+            name:{$ne:""}
         }).populate('items')
-        if(!shops){
-            return res.status(400).json({message:"shops not found"})
+        if(shops.length===0){
+            shops=await Shop.find({name:{$ne:""}}).populate('items')
         }
         return res.status(200).json(shops)
     } catch (error) {

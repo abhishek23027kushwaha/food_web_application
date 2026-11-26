@@ -57,26 +57,25 @@ setRightButton(element.scrollLeft+element.clientWidth<element.scrollWidth)
 
 
   useEffect(()=>{
-    if(cateScrollRef.current){
-      updateButton(cateScrollRef,setShowLeftCateButton,setShowRightCateButton)
-      updateButton(shopScrollRef,setShowLeftShopButton,setShowRightShopButton)
-      cateScrollRef.current.addEventListener('scroll',()=>{
-        updateButton(cateScrollRef,setShowLeftCateButton,setShowRightCateButton)
-      })
-      shopScrollRef.current.addEventListener('scroll',()=>{
-         updateButton(shopScrollRef,setShowLeftShopButton,setShowRightShopButton)
-      })
-     
+    const cateEl=cateScrollRef.current
+    const shopEl=shopScrollRef.current
+    const handleCateScroll=()=>updateButton(cateScrollRef,setShowLeftCateButton,setShowRightCateButton)
+    const handleShopScroll=()=>updateButton(shopScrollRef,setShowLeftShopButton,setShowRightShopButton)
+    if(cateEl){
+      handleCateScroll()
+      cateEl.addEventListener('scroll',handleCateScroll)
+    }
+    if(shopEl){
+      handleShopScroll()
+      shopEl.addEventListener('scroll',handleShopScroll)
     }
 
-    return ()=>{cateScrollRef?.current?.removeEventListener("scroll",()=>{
-        updateButton(cateScrollRef,setShowLeftCateButton,setShowRightCateButton)
-      })
-         shopScrollRef?.current?.removeEventListener("scroll",()=>{
-        updateButton(shopScrollRef,setShowLeftShopButton,setShowRightShopButton)
-      })}
+    return ()=>{
+      cateEl?.removeEventListener("scroll",handleCateScroll)
+      shopEl?.removeEventListener("scroll",handleShopScroll)
+    }
 
-  },[categories])
+  },[categories,shopInMyCity])
 
 
   return (
@@ -141,9 +140,11 @@ setRightButton(element.scrollLeft+element.clientWidth<element.scrollWidth)
        </h1>
 
 <div className='w-full h-auto flex flex-wrap gap-[20px] justify-center'>
-{updatedItemsList?.map((item,index)=>(
-  <FoodCard key={index} data={item}/>
-))}
+{updatedItemsList && updatedItemsList.length>0 ? updatedItemsList.map((item,index)=>(
+  <FoodCard key={item._id || index} data={item}/>
+)) : (
+  <p className='text-gray-500 text-base py-4'>No food items available in this category yet.</p>
+)}
 </div>
 
 
